@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home Nation Culture Wall</title>
+<style>
+/* VOICE: warm and plain; the tiles do all the talking.
+   IDEA: the gallery wall in the Home Nation office, canvases hung in rows under track light.
+   PICTURE: the 17 tiles themselves, hung 6 / 5 / 6 like the mockup photo.
+   COLOUR and TYPE: soft wall gray lit from above, all color comes from the tiles; system sans, one calm title.
+   LAYOUT: one centered wall; tap any tile to see it alone, full screen, and step through with arrows or a swipe. */
+:root{
+  --bg:#d9d9dc; --hi:#eeeef0; --ink:#26272c; --soft:rgba(38,39,44,.58);
+  --shade:rgba(24,26,34,.30); --edge:rgba(0,0,0,.10);
+  --veil:#e4e4e7; --btn:#ffffff; --btn-ink:#26272c;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#18191c; --hi:#26272b; --ink:#ececef; --soft:rgba(236,236,239,.6);
+    --shade:rgba(0,0,0,.62); --edge:rgba(0,0,0,.22);
+    --veil:#0f1012; --btn:rgba(255,255,255,.12); --btn-ink:#ffffff;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#18191c; --hi:#26272b; --ink:#ececef; --soft:rgba(236,236,239,.6);
+  --shade:rgba(0,0,0,.62); --edge:rgba(0,0,0,.22);
+  --veil:#0f1012; --btn:rgba(255,255,255,.12); --btn-ink:#ffffff;
+}
+*,*::before,*::after{box-sizing:border-box;min-width:0}
+html{background:var(--bg)}
+body{margin:0;min-height:100vh;color:var(--ink);overflow-x:clip;
+  font:16px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Inter,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;
+  background:radial-gradient(120% 70% at 50% -8%, var(--hi) 0%, var(--bg) 62%) no-repeat, var(--bg)}
+main{max-width:1240px;margin:0 auto;padding:clamp(28px,5vw,72px) max(4vw,16px) clamp(40px,7vw,96px)}
+h1{margin:0 0 clamp(24px,4vw,52px);text-align:center;font-size:17px;font-weight:500;color:var(--soft);letter-spacing:.01em}
+
+/* Download button */
+.dl{display:flex;flex-direction:column;align-items:center;gap:8px;margin:0 0 clamp(24px,4vw,44px)}
+.dl button{display:inline-flex;align-items:center;gap:10px;min-height:46px;padding:0 22px;border:0;border-radius:999px;
+  background:var(--ink);color:var(--bg);font:inherit;font-size:15px;font-weight:500;cursor:pointer}
+.dl button:disabled{opacity:.7;cursor:progress}
+.dl button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.dl svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.dl p{margin:0;font-size:13px;color:var(--soft);min-height:1.5em}
+h1{margin-bottom:18px!important}
+
+/* Office photos above and below the wall */
+.photo{display:block;width:100%;height:auto;border-radius:6px;
+  box-shadow:0 2px 4px rgba(0,0,0,.06),0 18px 40px -18px var(--shade)}
+.photo.top{margin:0 0 clamp(36px,6vw,80px)}
+.photo.bottom{margin:clamp(40px,7vw,96px) 0 0}
+
+/* The wall: explicit rows on wide screens, a centered wrap on smaller ones */
+.wall{--cols:6;--gap:clamp(12px,1.9vw,26px);display:flex;flex-direction:column;gap:calc(var(--gap) * 1.15)}
+.row{display:flex;justify-content:center;gap:var(--gap)}
+.tile{flex:0 0 calc((100% - (var(--cols) - 1) * var(--gap)) / var(--cols));
+  position:relative;aspect-ratio:1/1;padding:0;border:0;border-radius:3px;background:#fff;cursor:zoom-in;
+  box-shadow:0 1px 1px rgba(0,0,0,.06),0 3px 6px -2px var(--shade),0 14px 26px -10px var(--shade);
+  transition:transform .25s ease,box-shadow .25s ease;-webkit-tap-highlight-color:transparent}
+.tile img{display:block;width:100%;height:100%;border-radius:inherit}
+.tile::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  box-shadow:inset -2px -3px 0 var(--edge),inset 1px 1px 0 rgba(255,255,255,.18)}
+.tile:hover{transform:translateY(-3px);box-shadow:0 1px 1px rgba(0,0,0,.06),0 6px 10px -3px var(--shade),0 22px 34px -12px var(--shade)}
+.tile:focus-visible{outline:3px solid var(--ink);outline-offset:5px}
+@media (max-width:860px){
+  .wall{--cols:3;flex-direction:row;flex-wrap:wrap;justify-content:center;column-gap:var(--gap);row-gap:calc(var(--gap) * 1.15)}
+  .row{display:contents}
+}
+@media (max-width:520px){ .wall{--cols:2;--gap:14px} }
+
+/* Focus view: one tile, full screen */
+.focus{position:fixed;inset:0;z-index:10;display:grid;place-items:center;background:var(--veil);
+  padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));
+  animation:in .22s ease-out}
+.focus[hidden]{display:none}
+.focus figure{margin:0;width:min(86vw,86vh,1100px);aspect-ratio:1/1;border-radius:4px;overflow:hidden;
+  box-shadow:0 30px 60px -20px rgba(0,0,0,.45),0 8px 18px -8px rgba(0,0,0,.35);touch-action:pan-y}
+.focus img{display:block;width:100%;height:100%;user-select:none;-webkit-user-drag:none}
+.btn{position:absolute;display:grid;place-items:center;width:52px;height:52px;border:0;border-radius:50%;
+  background:var(--btn);color:var(--btn-ink);cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.14)}
+.btn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.btn:focus-visible{outline:3px solid var(--btn-ink);outline-offset:3px}
+.prev{left:clamp(12px,2.5vw,36px);top:50%;transform:translateY(-50%)}
+.next{right:clamp(12px,2.5vw,36px);top:50%;transform:translateY(-50%)}
+.close{top:max(14px,env(safe-area-inset-top));right:14px;width:46px;height:46px}
+@media (max-width:700px){
+  .focus figure{width:min(94vw,78vh)}
+  .prev,.next{top:auto;transform:none;bottom:max(22px,env(safe-area-inset-bottom))}
+  .prev{left:calc(50% - 66px)} .next{right:calc(50% - 66px)}
+}
+@keyframes in{from{opacity:0}to{opacity:1}}
+.focus figure{animation:pop .26s ease-out}
+@keyframes pop{from{transform:scale(.96)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){
+  .focus,.focus figure{animation:none} .tile{transition:none} .tile:hover{transform:none}
+}
+</style>
+</head>
+<body>
+<main>
+  <h1>Home Nation Culture Wall</h1>
+  <div class="dl">
+    <button id="dl" type="button"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg><span id="dlt">Download all images</span></button>
+    <p id="dls" role="status"></p>
+  </div>
+  <img class="photo top" src="assets/office-wall.webp" width="1536" height="1024" alt="The culture tiles hung on a gray wall in the Home Nation office">
+  <div class="wall" id="wall" aria-label="Culture tiles"></div>
+  <img class="photo bottom" src="assets/office-wall-people.webp" width="1536" height="1024" loading="lazy" alt="Two people looking at the culture tiles on the office wall">
+</main>
+
+<div class="focus" id="focus" hidden role="dialog" aria-modal="true" aria-label="Culture tile">
+  <figure><img id="big" alt=""></figure>
+  <button class="btn prev" id="prev" type="button" aria-label="Previous tile"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <button class="btn next" id="next" type="button" aria-label="Next tile"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+  <button class="btn close" id="close" type="button" aria-label="Back to the wall"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+</div>
+
+<script>
+{
+/* To add a tile: put its image in assets/wall (720px) and assets/full (2048px) under the same file name,
+   then add one line below: [file name without extension, link name, the words on the tile].
+   ROWS sets how many tiles hang in each row on a wide screen. */
+const TILES = [
+  ["01_Houses_and_Homes",          "houses-and-homes",       "We provide houses and put families in homes (our #1 goal)"],
+  ["02_We_Care",                   "we-care",                "We care."],
+  ["03_We_Work_Together",          "we-work-together",       "We work together."],
+  ["04_We_Climb_Mountains",        "we-climb-mountains",     "We climb mountains."],
+  ["05_Ownership",                 "ownership",              "Ownership. Every customer is my customer."],
+  ["06_Extreme_Responsibility",    "extreme-responsibility", "Extreme responsibility. Our first responsibility is to take responsibility."],
+  ["07_Leaders_Go_Low",            "leaders-go-low",         "Leaders go low."],
+  ["08_Solution_to_Every_Problem", "solution",               "There's a solution to every problem (we may not like the solution)."],
+  ["09_No_Bad_Customer_Service",   "customer-service",       "No bad customer service."],
+  ["10_Always_Honest",             "always-honest",          "Always honest."],
+  ["11_Be_Direct",                 "be-direct",              "Be direct."],
+  ["12_We_Do_the_Right_Thing",     "the-right-thing",        "We do the right thing (even when it costs us)."],
+  ["13_No_Dumb_Rules",             "no-dumb-rules",          "No dumb rules. No dumb policy. (If it doesn't make sense, we stop.)"],
+  ["14_Take_Action",               "take-action",            "Take action. Most decisions are reversible."],
+  ["15_We_Dont_Micromanage",       "no-micromanaging",       "We don't micromanage. You're smart. You'll figure it out."],
+  ["16_We_Are_a_Family",           "we-are-a-family",        "We are a family, even if we go our separate ways."],
+  ["17_Four_Hiring_Values",        "four-values",            "We hire based on four values (we can't teach these): integrity, intelligence, motivation, niceness."]
+];
+const ROWS = [6, 5, 6];
+
+const wall = document.getElementById("wall");
+const focus = document.getElementById("focus");
+const big = document.getElementById("big");
+const wallSrc = f => "assets/wall/" + f + ".webp";
+const fullSrc = f => "assets/full/" + f + ".webp";
+const buttons = [];
+let current = -1, fromWall = false;
+
+let start = 0;
+ROWS.forEach(n => {
+  const row = document.createElement("div");
+  row.className = "row";
+  TILES.slice(start, start + n).forEach((t, k) => {
+    const i = start + k;
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "tile";
+    b.setAttribute("aria-label", t[2]);
+    const img = document.createElement("img");
+    img.src = wallSrc(t[0]);
+    img.alt = "";
+    img.width = 720; img.height = 720;
+    img.decoding = "async";
+    b.appendChild(img);
+    b.addEventListener("click", () => { fromWall = true; location.hash = t[1]; });
+    row.appendChild(b);
+    buttons[i] = b;
+  });
+  wall.appendChild(row);
+  start += n;
+});
+
+const preload = i => { const im = new Image(); im.src = fullSrc(TILES[(i + TILES.length) % TILES.length][0]); };
+
+function show(i){
+  current = i;
+  const t = TILES[i];
+  big.src = wallSrc(t[0]);
+  big.alt = t[2];
+  const hi = new Image();
+  hi.onload = () => { if (current === i) big.src = hi.src; };
+  hi.src = fullSrc(t[0]);
+  preload(i + 1); preload(i - 1);
+  if (focus.hidden){
+    focus.hidden = false;
+    document.documentElement.style.overflow = "hidden";
+    document.getElementById("close").focus();
+  }
+}
+function hide(){
+  if (focus.hidden) return;
+  focus.hidden = true;
+  document.documentElement.style.overflow = "";
+  if (buttons[current]) buttons[current].focus({preventScroll:false});
+  current = -1;
+}
+function route(){
+  const name = location.hash.slice(1);
+  const i = TILES.findIndex(t => t[1] === name);
+  if (i >= 0) show(i); else hide();
+}
+const step = d => location.replace("#" + TILES[(current + d + TILES.length) % TILES.length][1]);
+function close(){
+  if (fromWall){ fromWall = false; history.back(); setTimeout(() => { if (!focus.hidden) location.hash = "wall"; }, 250); }
+  else location.hash = "wall";
+}
+
+document.getElementById("prev").addEventListener("click", () => step(-1));
+document.getElementById("next").addEventListener("click", () => step(1));
+document.getElementById("close").addEventListener("click", close);
+focus.addEventListener("click", e => { if (e.target === focus) close(); });
+addEventListener("keydown", e => {
+  if (focus.hidden) return;
+  if (e.key === "ArrowRight") step(1);
+  else if (e.key === "ArrowLeft") step(-1);
+  else if (e.key === "Escape") close();
+});
+let x0 = null, y0 = null;
+focus.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, {passive:true});
+focus.addEventListener("touchend", e => {
+  if (x0 === null) return;
+  const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) step(dx < 0 ? 1 : -1);
+  x0 = y0 = null;
+}, {passive:true});
+
+/* Download: fetches each full-size PNG from download/ and packs them, as individual files, into one zip folder. */
+const EXTRA = ["18_Office_Wall", "19_Office_Wall_With_People"];
+const FOLDER = "Home Nation Culture Tiles";
+const dlBtn = document.getElementById("dl"), dlT = document.getElementById("dlt"), dlS = document.getElementById("dls");
+const CRC = new Uint32Array(256).map((_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
+const crc32 = u => { let c = 0xFFFFFFFF; for (let i = 0; i < u.length; i++) c = CRC[(c ^ u[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+function zipStore(files){
+  const enc = new TextEncoder(), parts = [], central = []; let off = 0;
+  for (const f of files){
+    const name = enc.encode(f.name), crc = crc32(f.data), n = f.data.length;
+    const h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true);
+    h.setUint16(10, 0, true); h.setUint16(12, 0x21, true); h.setUint32(14, crc, true); h.setUint32(18, n, true); h.setUint32(22, n, true);
+    h.setUint16(26, name.length, true); h.setUint16(28, 0, true);
+    parts.push(h.buffer, name, f.data);
+    const c = new DataView(new ArrayBuffer(46));
+    c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(10, 0, true);
+    c.setUint16(12, 0, true); c.setUint16(14, 0x21, true); c.setUint32(16, crc, true); c.setUint32(20, n, true); c.setUint32(24, n, true);
+    c.setUint16(28, name.length, true); c.setUint32(42, off, true);
+    central.push(c.buffer, name);
+    off += 30 + name.length + n;
+  }
+  const csize = central.reduce((a, b) => a + (b.byteLength), 0);
+  const e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true);
+  e.setUint32(12, csize, true); e.setUint32(16, off, true);
+  return new Blob([...parts, ...central, e.buffer], {type: "application/zip"});
+}
+dlBtn.addEventListener("click", async () => {
+  if (dlBtn.disabled) return;
+  dlBtn.disabled = true; dlS.textContent = "";
+  try {
+    const names = TILES.map(t => t[0]).concat(EXTRA), files = [];
+    for (let i = 0; i < names.length; i++){
+      dlT.textContent = "Preparing " + (i + 1) + " of " + names.length;
+      const r = await fetch("download/" + names[i] + ".png");
+      if (!r.ok) throw new Error("missing file");
+      files.push({name: FOLDER + "/" + names[i] + ".png", data: new Uint8Array(await r.arrayBuffer())});
+    }
+    const blob = zipStore(files), filename = FOLDER + ".zip";
+    let saver = null;
+    try { if (window.claude && window.claude.use) saver = await window.claude.use("downloads"); } catch (e) {}
+    if (saver){
+      dlT.textContent = "Confirm the download";
+      await saver.save({filename, data: blob});
+    } else {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob); a.download = filename;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    }
+    dlS.textContent = "Saved " + names.length + " images in one folder.";
+  } catch (err) {
+    const code = err && err.code;
+    dlS.textContent = code === "declined" ? "" :
+      code === "host_unavailable" ? "This app can't save files. Open the page in a browser or on a computer to download." :
+      code === "rate_limited" ? "A download prompt is already open. Try again in a moment." :
+      "The download didn't go through. Try again.";
+  }
+  dlT.textContent = "Download all images"; dlBtn.disabled = false;
+});
+
+addEventListener("hashchange", route);
+route();
+}
+</script>
+</body>
+</html>
